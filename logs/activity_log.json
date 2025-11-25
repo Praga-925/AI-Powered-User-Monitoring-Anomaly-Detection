@@ -1,0 +1,14 @@
+[
+  {
+    "timestamp": "2025-07-27T22:46:17.201950",
+    "type": "test_threat",
+    "details": {
+      "suspicious_apps": [
+        {
+          "risk": "LOW"
+        }
+      ]
+    },
+    "state": "approved"
+  }
+]

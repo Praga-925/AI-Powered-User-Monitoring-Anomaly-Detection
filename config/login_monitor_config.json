@@ -1,0 +1,21 @@
+{
+    "email": {
+        "sender_email": "praga.jv@gmail.com",
+        "sender_password": "rpdqvzkcyswqzvym",
+        "recipient_email": "praga.jv@gmail.com",
+        "smtp_server": "smtp.gmail.com",
+        "smtp_port": 587,
+        "enable_alerts": true
+    },
+    "monitoring": {
+        "max_attempts": 3,
+        "time_window_minutes": 5,
+        "check_interval_seconds": 5,
+        "immediate_alerts": true
+    },
+    "security": {
+        "block_unknown_users": true,
+        "capture_webcam": true,
+        "log_all_attempts": true
+    }
+}

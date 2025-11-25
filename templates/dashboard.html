@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Anomaly Detection Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- DataTables -->
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    
+    <style>
+        html, body {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .card {
+            border: none;
+            box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+            margin-bottom: 1.5rem;
+        }
+        
+        .card-header {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+            background-color: white;
+            font-weight: 600;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+        }
+        
+        .stat-card.danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+        
+        .stat-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .stat-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .threat-table .table th {
+            background-color: #495057;
+            color: white;
+            border: none;
+        }
+        
+        .risk-badge {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .risk-high {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .risk-medium {
+            background-color: #fd7e14;
+            color: white;
+        }
+        
+        .risk-low {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .sidebar {
+            background: linear-gradient(180deg, #2c3e50 0%, #3498db 100%);
+            height: 100vh;
+            color: white;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+        
+        /* Custom scrollbar for sidebar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 3px;
+        }
+        
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            margin: 0.25rem 0;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        /* Main content offset for fixed sidebar */
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            max-width: calc(100vw - 250px);
+            transition: margin-left 0.3s ease, width 0.3s ease;
+            overflow-x: hidden;
+        }
+        
+        /* Mobile menu toggle button */
+        .mobile-menu-toggle {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            z-index: 1100;
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .mobile-menu-toggle:hover {
+            transform: scale(1.05);
+        }
+        
+        /* Overlay for mobile when sidebar is open */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            .sidebar {
+                left: -250px; /* Hidden by default on mobile */
+                box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+            }
+            
+            .sidebar.active {
+                left: 0; /* Show sidebar when active */
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                max-width: 100vw;
+            }
+            
+            .mobile-menu-toggle {
+                display: flex;
+            }
+            
+            /* Adjust stat cards for mobile */
+            .stat-card {
+                margin-bottom: 1rem;
+            }
+            
+            /* Make tables responsive */
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            /* Adjust refresh button for mobile */
+            .refresh-btn {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            /* Further adjustments for very small screens */
+            .sidebar {
+                width: 80%;
+                max-width: 280px;
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            h1, h2 {
+                font-size: 1.5rem;
+            }
+            
+            h3 {
+                font-size: 1.25rem;
+            }
+            
+            .card-header h5 {
+                font-size: 1rem;
+            }
+        }
+        
+        /* Tablet styles */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .sidebar {
+                width: 220px;
+            }
+            
+            .main-content {
+                margin-left: 220px;
+                width: calc(100% - 220px);
+                max-width: calc(100vw - 220px);
+            }
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-online {
+            background-color: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-offline {
+            background-color: #dc3545;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .timeline-item {
+            border-left: 3px solid #dee2e6;
+            padding-left: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .timeline-item.high-risk {
+            border-left-color: #dc3545;
+        }
+        
+        .timeline-item.medium-risk {
+            border-left-color: #fd7e14;
+        }
+        
+        .timeline-item.low-risk {
+            border-left-color: #28a745;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #dee2e6;
+        }
+        
+        .timeline-item.high-risk::before {
+            background-color: #dc3545;
+        }
+        
+        .timeline-item.medium-risk::before {
+            background-color: #fd7e14;
+        }
+        
+        .timeline-item.low-risk::before {
+            background-color: #28a745;
+        }
+        
+        .app-badge {
+            font-size: 0.8rem;
+            padding: 0.2rem 0.5rem;
+            margin: 0.1rem;
+        }
+        
+        .filter-panel {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Prevent horizontal overflow */
+        .container-fluid {
+            overflow-x: hidden;
+            max-width: 100vw;
+        }
+        
+        .row {
+            margin-left: 0;
+            margin-right: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle Button -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle Menu">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Sidebar Overlay for Mobile -->
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+    
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <!-- Sidebar -->
+            <div class="sidebar p-3" id="sidebar">
+                <div class="text-center mb-4">
+                    <h4><i class="fas fa-shield-alt"></i> Security Monitor</h4>
+                    <small>v2.0</small>
+                </div>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#dashboard" onclick="showSection('dashboard'); closeSidebar();">
+                        <i class="fas fa-tachometer-alt"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="#threats" onclick="showSection('threats'); closeSidebar();">
+                        <i class="fas fa-exclamation-triangle"></i> Threat Logs
+                    </a>
+                    <a class="nav-link" href="#analytics" onclick="showSection('analytics'); closeSidebar();">
+                        <i class="fas fa-chart-line"></i> Analytics
+                    </a>
+                    <a class="nav-link" href="#system" onclick="showSection('system'); closeSidebar();">
+                        <i class="fas fa-server"></i> System Status
+                    </a>
+                    <a class="nav-link" href="#timeline" onclick="showSection('timeline'); closeSidebar();">
+                        <i class="fas fa-history"></i> User Timeline
+                    </a>
+                </nav>
+                
+                <div class="mt-4 p-3 bg-dark rounded">
+                    <h6><i class="fas fa-info-circle"></i> System Status</h6>
+                    <div id="system-status">
+                        <span class="status-indicator status-online"></span>
+                        <small>Monitoring Active</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content p-4">
+                <!-- VERSION TEST BANNER - NOVEMBER 2025 UPDATE -->
+                <div class="alert alert-success alert-dismissible fade show mb-4" role="alert" style="border: 3px solid #28a745; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                    <h4 class="alert-heading text-white"><i class="fas fa-check-circle"></i> ✅ DASHBOARD UPDATED SUCCESSFULLY!</h4>
+                    <p class="text-white mb-2"><strong>Version: November 1, 2025 - Enhanced Features Active</strong></p>
+                    <hr style="border-color: white;">
+                    <ul class="text-white mb-0">
+                        <li>✅ Clickable stat cards - Click any card above to navigate</li>
+                        <li>✅ Currently Running Apps section - See live processes below</li>
+                        <li>✅ No 100-threat limit - All threats now visible</li>
+                        <li>✅ Enhanced analytics with risk filtering</li>
+                    </ul>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-shield-alt text-primary"></i> Anomaly Detection Dashboard</h2>
+                    <div>
+                        <button class="btn btn-success btn-sm me-2" onclick="exportCSV()">
+                            <i class="fas fa-download"></i> Export CSV
+                        </button>
+                        <button class="btn btn-info btn-sm me-2" onclick="exportJSON()">
+                            <i class="fas fa-download"></i> Export JSON
+                        </button>
+                        <button class="btn btn-primary btn-sm" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Dashboard Section -->
+                <div id="dashboard-section">
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card stat-card" style="cursor: pointer;" onclick="showSection('threats')">
+                                <div class="card-body text-center">
+                                    <h3 id="total-threats">0</h3>
+                                    <p class="mb-0">Current Session Threats</p>
+                                    <small class="text-muted"><i class="fas fa-clock"></i> <span id="session-duration">--</span></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card danger" style="cursor: pointer;" onclick="filterThreats('HIGH')">
+                                <div class="card-body text-center">
+                                    <h3 id="high-risk-threats">0</h3>
+                                    <p class="mb-0">High Risk</p>
+                                    <small class="text-muted"><i class="fas fa-mouse-pointer"></i> Click to filter</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card warning" style="cursor: pointer;" onclick="filterThreats('MEDIUM')">
+                                <div class="card-body text-center">
+                                    <h3 id="medium-risk-threats">0</h3>
+                                    <p class="mb-0">Medium Risk</p>
+                                    <small class="text-muted"><i class="fas fa-mouse-pointer"></i> Click to filter</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card success" style="cursor: pointer;" onclick="scrollToBaseline()">
+                                <div class="card-body text-center">
+                                    <h3 id="baseline-apps">0</h3>
+                                    <p class="mb-0">Baseline Apps</p>
+                                    <small class="text-muted"><i class="fas fa-mouse-pointer"></i> Click to view</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Currently Running Apps Card -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-tasks"></i> Currently Running Applications</h5>
+                                    <small class="text-muted">Live process monitoring</small>
+                                </div>
+                                <div class="card-body">
+                                    <div id="running-apps-container" class="row">
+                                        <div class="col-12 text-center text-muted">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading running applications...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-clock"></i> Recent Activity</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="recent-activity">
+                                        {% if threat_summary.last_24h > 0 %}
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            {{ threat_summary.last_24h }} threats detected in the last 24 hours
+                                        </div>
+                                        {% else %}
+                                        <div class="alert alert-success">
+                                            <i class="fas fa-check-circle"></i>
+                                            No threats detected in the last 24 hours
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-cog"></i> System Health</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="system-health">
+                                        <div class="row text-center">
+                                            <div class="col-4">
+                                                <h6>CPU</h6>
+                                                <div class="progress">
+                                                    <div class="progress-bar" id="cpu-progress" style="width: 0%">
+                                                        0%
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <h6>Memory</h6>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-warning" id="memory-progress" style="width: 0%">
+                                                        0%
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-4">
+                                                <h6>Disk</h6>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-info" id="disk-progress" style="width: 0%">
+                                                        0%
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Baseline Applications List -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-laptop-code"></i> Baseline Applications</h5>
+                                    <small class="text-muted">Established at: <span id="baseline-established">Loading...</span></small>
+                                </div>
+                                <div class="card-body">
+                                    <div id="baseline-apps-list" class="row">
+                                        <!-- Baseline apps will be loaded here -->
+                                        <div class="col-12 text-center text-muted">
+                                            <i class="fas fa-spinner fa-spin"></i> Loading baseline applications...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Threats Section -->
+                <div id="threats-section" style="display: none;">
+                    <!-- Real-Time Threat Summary Banner -->
+                    <div class="alert alert-info mb-4" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                        <div class="row text-white text-center">
+                            <div class="col-md-3">
+                                <h3 class="mb-0" id="summary-total-threats">0</h3>
+                                <small><i class="fas fa-shield-alt"></i> Total Threats</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h3 class="mb-0 text-danger" id="summary-high-threats">0</h3>
+                                <small><i class="fas fa-exclamation-circle"></i> 🔴 High Risk</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h3 class="mb-0 text-warning" id="summary-medium-threats">0</h3>
+                                <small><i class="fas fa-exclamation-triangle"></i> 🟡 Medium Risk</small>
+                            </div>
+                            <div class="col-md-3">
+                                <h3 class="mb-0 text-success" id="summary-low-threats">0</h3>
+                                <small><i class="fas fa-info-circle"></i> 🟢 Low Risk</small>
+                            </div>
+                        </div>
+                        <div class="text-center mt-2">
+                            <small class="text-white"><i class="fas fa-sync-alt"></i> Live Updates Every 5 Seconds</small>
+                        </div>
+                    </div>
+                    
+                    <!-- Search Bar -->
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-4">
+                                    <label class="form-label"><i class="fas fa-search"></i> Search Threats:</label>
+                                    <input type="text" id="threatSearchInput" class="form-control" placeholder="Search by app name, description..." onkeyup="searchThreats()">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><i class="fas fa-calendar"></i> Time Range:</label>
+                                    <select id="threatTimeFilter" class="form-select" onchange="filterThreatsByTime()">
+                                        <option value="1">Last 1 Hour</option>
+                                        <option value="6">Last 6 Hours</option>
+                                        <option value="24" selected>Last 24 Hours</option>
+                                        <option value="168">Last 7 Days</option>
+                                        <option value="all">All Time</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label"><i class="fas fa-filter"></i> Risk Level:</label>
+                                    <select id="threatRiskFilter" class="form-select" onchange="filterThreatsByTime()">
+                                        <option value="all">All Levels</option>
+                                        <option value="HIGH">🔴 High Risk</option>
+                                        <option value="MEDIUM">🟡 Medium Risk</option>
+                                        <option value="LOW">🟢 Low Risk</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button class="btn btn-primary w-100" onclick="filterThreatsByTime()">
+                                        <i class="fas fa-sync-alt"></i> Apply
+                                    </button>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button class="btn btn-danger w-100" onclick="clearOldThreats()">
+                                        <i class="fas fa-trash"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card threat-table">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Threat Detection Logs</h5>
+                            <span id="threat-count-badge" class="badge bg-primary">Loading...</span>
+                        </div>
+                        <div class="card-body">
+                            <table id="threats-table" class="table table-striped table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Category</th>
+                                        <th>Application</th>
+                                        <th>PID</th>
+                                        <th>Risk Level</th>
+                                        <th>Reason</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="threats-tbody">
+                                    <!-- Data will be loaded via JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Analytics Section -->
+                <div id="analytics-section" style="display: none;">
+                    <!-- Filter Controls -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-filter"></i> Analytics Filters</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <label for="timeRangeSelect" class="form-label">Time Range</label>
+                                            <select id="timeRangeSelect" class="form-select">
+                                                <option value="1">Last 1 Hour</option>
+                                                <option value="6" selected>Last 6 Hours</option>
+                                                <option value="24">Last 24 Hours</option>
+                                                <option value="168">Last Week</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="riskFilter" class="form-label">Risk Level</label>
+                                            <select id="riskFilter" class="form-select">
+                                                <option value="ALL" selected>All Levels</option>
+                                                <option value="HIGH">High Risk Only</option>
+                                                <option value="MEDIUM">Medium Risk Only</option>
+                                                <option value="LOW">Low Risk Only</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3 d-flex align-items-end">
+                                            <button class="btn btn-primary" onclick="applyAnalyticsFilters()" id="update-charts-btn">
+                                                <i class="fas fa-sync-alt"></i> Update Charts
+                                            </button>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div id="analytics-loading" class="text-center mt-4" style="display: none;">
+                                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                                    <span class="visually-hidden">Loading...</span>
+                                                </div>
+                                                <small class="ms-2 text-muted">Updating charts...</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-primary text-white">
+                                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> App Usage Frequency</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="position: relative; height: 350px;">
+                                        <canvas id="app-frequency-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-info text-white">
+                                    <h5 class="mb-0"><i class="fas fa-microchip"></i> CPU Usage Over Time</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="position: relative; height: 350px;">
+                                        <canvas id="cpu-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-warning text-white">
+                                    <h5 class="mb-0"><i class="fas fa-memory"></i> Memory Usage Over Time</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="position: relative; height: 350px;">
+                                        <canvas id="memory-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header bg-danger text-white">
+                                    <h5 class="mb-0"><i class="fas fa-bolt"></i> CPU Spikes Analysis</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="position: relative; height: 350px;">
+                                        <canvas id="cpu-spikes-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-4">
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <h5 class="mb-0"><i class="fas fa-project-diagram"></i> Process Analysis: CPU vs Thread Count</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="position: relative; height: 400px;">
+                                        <canvas id="process-scatter-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Enhanced System Section -->
+                <div id="system-section" style="display: none;">
+                    <!-- Real-Time System Health Metrics -->
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <h6><i class="fas fa-microchip"></i> CPU Performance</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <canvas id="cpu-gauge-chart" style="max-height: 150px;"></canvas>
+                                    <div id="cpu-details" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-warning text-white">
+                                    <h6><i class="fas fa-memory"></i> Memory Usage</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <canvas id="memory-gauge-chart" style="max-height: 150px;"></canvas>
+                                    <div id="memory-details" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h6><i class="fas fa-hdd"></i> Disk Usage</h6>
+                                </div>
+                                <div class="card-body text-center">
+                                    <canvas id="disk-gauge-chart" style="max-height: 150px;"></canvas>
+                                    <div id="disk-details" class="mt-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- AI Engine & Monitoring Status -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-robot"></i> AI Detection Engine Status</h5>
+                                </div>
+                                <div class="card-body" id="ai-engine-status">
+                                    <!-- AI Engine status will be loaded -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-shield-alt"></i> Security Overview</h5>
+                                </div>
+                                <div class="card-body" id="security-overview">
+                                    <!-- Security overview will be loaded -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Process Analysis -->
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-tasks"></i> Active Processes Overview</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6>Top CPU Consumers</h6>
+                                            <div id="top-cpu-processes"></div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6>Top Memory Consumers</h6>
+                                            <div id="top-memory-processes"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Configuration -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-cog"></i> System Configuration</h5>
+                                </div>
+                                <div class="card-body" id="system-config">
+                                    <!-- System config will be loaded -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-database"></i> Database Status</h5>
+                                </div>
+                                <div class="card-body" id="database-status">
+                                    <!-- Database status will be loaded -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Timeline Section -->
+                <div id="timeline-section" style="display: none;">
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5><i class="fas fa-history"></i> User Activity Timeline</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row mb-3">
+                                        <div class="col-md-3">
+                                            <label for="timelineHours" class="form-label">Time Range</label>
+                                            <select id="timelineHours" class="form-select" onchange="loadUserTimeline()">
+                                                <option value="1">Last 1 Hour</option>
+                                                <option value="6">Last 6 Hours</option>
+                                                <option value="24" selected>Last 24 Hours</option>
+                                                <option value="168">Last Week</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="timelineRiskFilter" class="form-label">Risk Filter</label>
+                                            <select id="timelineRiskFilter" class="form-select" onchange="loadUserTimeline()">
+                                                <option value="ALL">All Applications</option>
+                                                <option value="HIGH">High Risk Only</option>
+                                                <option value="MEDIUM">Medium & High Risk</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <button class="btn btn-primary mt-4" onclick="loadUserTimeline()">
+                                                <i class="fas fa-sync-alt"></i> Refresh Timeline
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="timeline-content">
+                                        <div class="text-center">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading...</span>
+                                            </div>
+                                            <p class="mt-2">Loading user activity timeline...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Refresh Button -->
+    <button class="btn btn-primary refresh-btn" onclick="refreshDashboard()">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+    
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        let cpuChart, memoryChart, threadsChart, appFrequencyChart, cpuSpikesChart, processScatterChart;
+        let threatsTable;
+        
+        // Initialize dashboard
+        $(document).ready(function() {
+            console.log('Dashboard initializing...');
+            showLoadingSpinner(true);
+            
+            // Initialize stats cards with default values
+            document.getElementById('total-threats').textContent = '...';
+            document.getElementById('high-risk-threats').textContent = '...';
+            document.getElementById('medium-risk-threats').textContent = '...';
+            document.getElementById('baseline-apps').textContent = '...';
+            
+            // IMMEDIATELY LOAD REAL-TIME THREAT STATS (CRITICAL FIX)
+            console.log('🔄 Loading real-time threat statistics...');
+            loadThreatStats();
+            
+            // Load essential data first with better error handling
+            loadThreatsWithTimeout()
+                .then(data => {
+                    console.log('Threats loaded successfully');
+                })
+                .catch(error => {
+                    console.warn('Threats loading failed:', error);
+                    showFallbackThreats();
+                });
+            
+            loadSystemStatusWithTimeout()
+                .then(data => {
+                    console.log('System status loaded successfully');
+                })
+                .catch(error => {
+                    console.warn('System status loading failed:', error);
+                    showFallbackSystemStatus();
+                });
+            
+            // Load baseline apps
+            loadBaselineApps();
+            
+            // Load session info
+            loadSessionInfo();
+            
+            // Load currently running apps
+            loadRunningApps();
+            
+            // Initialize charts with fallback data
+            initializeChartsWithFallback();
+            
+            // Update system health with timeout
+            updateSystemHealthWithTimeout();
+            
+            // Load user timeline with timeout
+            loadUserTimelineWithTimeout();
+            
+            showLoadingSpinner(false);
+            
+            // START REAL-TIME THREAT MONITORING
+            startRealtimeMonitoring();
+            
+            // Auto-refresh every 30 seconds for better responsiveness
+            setInterval(function() {
+                if (document.visibilityState === 'visible') {  // Only refresh when tab is active
+                    // Try to refresh data silently
+                    loadThreatsWithTimeout().catch(console.warn);
+                    updateSystemHealthWithTimeout();
+                    loadSystemStatusWithTimeout().catch(console.warn);
+                    loadRunningApps(); // Refresh running apps
+                    loadBaselineApps(); // Refresh baseline apps
+                    loadSessionInfo(); // Refresh session info
+                    
+                    // Refresh current section data
+                    const activeSection = document.querySelector('.nav-link.active')?.getAttribute('href')?.substring(1);
+                    if (activeSection === 'timeline') {
+                        loadUserTimelineWithTimeout();
+                    } else if (activeSection === 'analytics') {
+                        updateAnalyticsWithTimeout();
+                    }
+                }
+            }, 30000);  // Reduced to 30 seconds for better UX
+        });
+        
+        // Show/hide loading spinner
+        function showLoadingSpinner(show) {
+            if (show) {
+                if (!document.getElementById('loading-overlay')) {
+                    const overlay = document.createElement('div');
+                    overlay.id = 'loading-overlay';
+                    overlay.innerHTML = `
+                        <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; justify-content: center; align-items: center;">
+                            <div class="text-center text-white">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading Dashboard...</p>
+                            </div>
+                        </div>
+                    `;
+                    document.body.appendChild(overlay);
+                }
+            } else {
+                const overlay = document.getElementById('loading-overlay');
+                if (overlay) {
+                    overlay.remove();
+                }
+            }
+        }
+        
+        // Load threats with timeout
+        function loadThreatsWithTimeout() {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 8000); // Increased timeout
+                
+                fetch('/api/threats')
+                    .then(response => {
+                        clearTimeout(timeout);
+                        console.log('Threats API response status:', response.status);
+                        if (!response.ok) {
+                            throw new Error(`API response not ok: ${response.status} ${response.statusText}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        console.log('Threats data received:', data);
+                        processThreatsData(data);
+                        resolve(data);
+                    })
+                    .catch(error => {
+                        clearTimeout(timeout);
+                        console.error('Error loading threats:', error);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Load baseline applications
+        // Load session information
+        function loadSessionInfo() {
+            fetch('/api/session-info')
+                .then(response => response.json())
+                .then(data => {
+                    const durationEl = document.getElementById('session-duration');
+                    if (durationEl) {
+                        durationEl.textContent = data.session_duration || '--';
+                        durationEl.title = `Session started: ${new Date(data.session_start).toLocaleString()}`;
+                    }
+                })
+                .catch(error => {
+                    console.warn('Error loading session info:', error);
+                });
+        }
+        
+        function loadBaselineApps() {
+            fetch('/api/baseline-apps')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Baseline apps loaded:', data);
+                    
+                    // Update established time
+                    document.getElementById('baseline-established').textContent = data.established_at || 'Unknown';
+                    
+                    const container = document.getElementById('baseline-apps-list');
+                    
+                    if (!data.apps || data.apps.length === 0) {
+                        container.innerHTML = `
+                            <div class="col-12 text-center text-muted">
+                                <i class="fas fa-info-circle"></i> No baseline applications established yet. 
+                                System is still learning your normal behavior patterns.
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // Display apps in a grid format
+                    let html = '';
+                    data.apps.forEach(app => {
+                        const iconClass = app.includes('chrome') || app.includes('firefox') || app.includes('edge') ? 'fa-chrome' : 
+                                         app.includes('code') || app.includes('visual') ? 'fa-code' : 
+                                         app.includes('cmd') || app.includes('powershell') || app.includes('terminal') ? 'fa-terminal' : 
+                                         app.includes('python') ? 'fa-python' : 
+                                         'fa-window-maximize';
+                        
+                        html += `
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="card h-100 bg-light">
+                                    <div class="card-body text-center">
+                                        <i class="fas ${iconClass} fa-2x mb-2 text-primary"></i>
+                                        <p class="mb-0 small"><strong>${app}</strong></p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    container.innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error loading baseline apps:', error);
+                    document.getElementById('baseline-apps-list').innerHTML = `
+                        <div class="col-12 text-center text-danger">
+                            <i class="fas fa-exclamation-triangle"></i> Error loading baseline applications
+                        </div>
+                    `;
+                });
+        }
+        
+        // Load system status with timeout
+        function loadSystemStatusWithTimeout() {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 3000);
+                
+                fetch('/api/system/status')
+                    .then(response => {
+                        clearTimeout(timeout);
+                        if (!response.ok) throw new Error('API response not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        updateSystemStatusDisplay(data);
+                        resolve(data);
+                    })
+                    .catch(error => {
+                        clearTimeout(timeout);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Show fallback threats data
+        function showFallbackThreats() {
+            console.log('Showing fallback threats data');
+            const tbody = document.getElementById('threats-tbody');
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center text-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Loading threat data... Please wait a moment.
+                        <br><small>If this persists, the system may be initializing or under high load.</small>
+                        <br><button class="btn btn-sm btn-primary mt-2" onclick="loadThreats()">
+                            <i class="fas fa-refresh me-1"></i>Retry Loading
+                        </button>
+                    </td>
+                </tr>
+            `;
+            
+            // Try to load data again after a delay
+            setTimeout(() => {
+                loadThreatsWithTimeout().catch(error => {
+                    console.warn('Retry failed:', error);
+                    // Show final fallback
+                    tbody.innerHTML = `
+                        <tr>
+                            <td colspan="7" class="text-center text-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Threat data temporarily unavailable. System is monitoring in background.
+                                <br><small>Check server connection or try refreshing the page.</small>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }, 2000);
+        }
+        
+        // Show fallback system status
+        function showFallbackSystemStatus() {
+            const systemInfo = document.getElementById('system-info');
+            const monitoringStatus = document.getElementById('monitoring-status');
+            
+            systemInfo.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    System metrics temporarily unavailable
+                </div>
+            `;
+            
+            monitoringStatus.innerHTML = `
+                <div class="mb-3">
+                    <span class="status-indicator status-online"></span>
+                    <strong>Status:</strong> Monitoring (Data Loading...)
+                </div>
+            `;
+        }
+        
+        // Filter threats by time range
+        function filterThreatsByTime() {
+            const hours = document.getElementById('threatTimeFilter').value;
+            const riskLevel = document.getElementById('threatRiskFilter').value;
+            
+            console.log(`Filtering threats: ${hours} hours, risk: ${riskLevel}`);
+            
+            // Reload threats with filter
+            loadThreatsWithFilter(hours, riskLevel);
+        }
+        
+        // Load threats with time and risk filter
+        function loadThreatsWithFilter(hours, riskLevel) {
+            fetch('/api/threats')
+                .then(response => response.json())
+                .then(data => {
+                    let threatsArray = Array.isArray(data) ? data : (data.threats ? data.threats : []);
+                    
+                    // Filter by time if not "all"
+                    if (hours !== 'all') {
+                        const hoursNum = parseInt(hours);
+                        const cutoffTime = new Date();
+                        cutoffTime.setHours(cutoffTime.getHours() - hoursNum);
+                        
+                        threatsArray = threatsArray.filter(threat => {
+                            const threatTime = new Date(threat.timestamp);
+                            return threatTime >= cutoffTime;
+                        });
+                        
+                        console.log(`Filtered to ${threatsArray.length} threats within ${hours} hours`);
+                    }
+                    
+                    // Filter by risk level if not "all"
+                    if (riskLevel !== 'all') {
+                        threatsArray = threatsArray.filter(threat => threat.risk_level === riskLevel);
+                        console.log(`Filtered to ${threatsArray.length} threats with ${riskLevel} risk`);
+                    }
+                    
+                    // Process the filtered data
+                    processThreatsData(threatsArray);
+                })
+                .catch(error => {
+                    console.error('Error filtering threats:', error);
+                });
+        }
+        
+        // Clear old threats from database
+        function clearOldThreats() {
+            if (confirm('⚠️ This will delete ALL old threat data from the database. Keep only today\'s threats?\n\nThis cannot be undone!')) {
+                fetch('/api/clear-old-threats', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({hours: 24})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(`✅ Deleted ${data.deleted_count} old threats. Showing current threats only.`);
+                    filterThreatsByTime();
+                })
+                .catch(error => {
+                    alert('❌ Error clearing old threats: ' + error);
+                });
+            }
+        }
+        
+        // Process threats data
+        function processThreatsData(data) {
+            console.log('Processing threats data:', data);
+            const tbody = document.getElementById('threats-tbody');
+            tbody.innerHTML = '';
+            
+            // Ensure data is an array
+            const threatsArray = Array.isArray(data) ? data : (data.threats ? data.threats : []);
+            
+            // Update threat count badge
+            const badge = document.getElementById('threat-count-badge');
+            if (badge) {
+                badge.textContent = `${threatsArray.length} threats`;
+                badge.className = threatsArray.length > 0 ? 'badge bg-danger' : 'badge bg-success';
+            }
+            
+            // Update stats cards
+            document.getElementById('total-threats').textContent = threatsArray.length || 0;
+            
+            const highRisk = threatsArray.filter(t => t.risk_level === 'HIGH').length;
+            const mediumRisk = threatsArray.filter(t => t.risk_level === 'MEDIUM').length;
+            
+            document.getElementById('high-risk-threats').textContent = highRisk;
+            document.getElementById('medium-risk-threats').textContent = mediumRisk;
+            
+            if (threatsArray.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-success">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            No threats detected - System is secure
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            // PERFORMANCE FIX: Build HTML string first, then insert once (much faster for large datasets)
+            console.log(`Building table for ${threatsArray.length} threats...`);
+            
+            // Show loading message for large datasets
+            if (threatsArray.length > 500) {
+                tbody.innerHTML = `
+                    <tr><td colspan="7" class="text-center">
+                        <i class="fas fa-spinner fa-spin"></i> Loading ${threatsArray.length} threats... Please wait...
+                    </td></tr>
+                `;
+            }
+            
+            // Build all rows at once (MUCH faster than appending one by one)
+            setTimeout(() => {
+                const rows = threatsArray.map(threat => {
+                    const riskClass = threat.risk_level === 'HIGH' ? 'risk-high' : 
+                                     threat.risk_level === 'MEDIUM' ? 'risk-medium' : 'risk-low';
+                    
+                    return `
+                        <tr>
+                            <td>${new Date(threat.timestamp).toLocaleString()}</td>
+                            <td>${threat.category || 'Unknown'}</td>
+                            <td>${threat.app_name || 'Unknown'}</td>
+                            <td>${threat.pid || 'N/A'}</td>
+                            <td><span class="badge risk-badge ${riskClass}">${threat.risk_level}</span></td>
+                            <td>${threat.reason || 'No reason provided'}</td>
+                            <td>${threat.details || 'No details available'}</td>
+                        </tr>
+                    `;
+                }).join('');
+                
+                tbody.innerHTML = rows;
+                console.log(`Table built successfully with ${threatsArray.length} threats`);
+                
+                // Initialize DataTable with optimized settings for large datasets
+                try {
+                    if (threatsTable) {
+                        threatsTable.destroy(); // Destroy existing table first
+                    }
+                    
+                    threatsTable = $('#threats-table').DataTable({
+                        order: [[0, 'desc']],
+                        pageLength: 50,  // Show more per page for better UX
+                        lengthMenu: [[25, 50, 100, 500, -1], [25, 50, 100, 500, "All"]],
+                        responsive: true,
+                        searching: true,
+                        info: true,
+                        deferRender: true,  // Render rows only when needed (performance boost)
+                        processing: true,    // Show processing indicator
+                        language: {
+                            processing: '<i class="fas fa-spinner fa-spin"></i> Processing...'
+                        }
+                    });
+                    
+                    console.log('DataTable initialized successfully');
+                } catch (error) {
+                    console.warn('DataTable initialization failed:', error);
+                }
+            }, 100); // Small delay to let UI update
+        }
+        
+        // Update system status display
+        function updateSystemStatusDisplay(data) {
+            try {
+                // Update system info
+                const systemInfo = document.getElementById('system-info');
+                systemInfo.innerHTML = `
+                    <div class="row">
+                        <div class="col-6">
+                            <strong>CPU:</strong> ${(data.system_health?.cpu || 0).toFixed(1)}%
+                        </div>
+                        <div class="col-6">
+                            <strong>Memory:</strong> ${(data.system_health?.memory || 0).toFixed(1)}%
+                        </div>
+                        <div class="col-6">
+                            <strong>Disk:</strong> ${(data.system_health?.disk || 0).toFixed(1)}%
+                        </div>
+                        <div class="col-6">
+                            <strong>Processes:</strong> ${data.active_processes || 'Unknown'}
+                        </div>
+                    </div>
+                    <hr>
+                    <small class="text-muted">Last updated: ${new Date().toLocaleString()}</small>
+                `;
+                
+                // Update monitoring status
+                const monitoringStatus = document.getElementById('monitoring-status');
+                monitoringStatus.innerHTML = `
+                    <div class="mb-3">
+                        <span class="status-indicator ${data.monitoring_active ? 'status-online' : 'status-offline'}"></span>
+                        <strong>Status:</strong> ${data.monitoring_active ? 'Active' : 'Inactive'}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Baseline Apps:</strong> ${data.baseline_apps_count || 0}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Learning Complete:</strong> ${data.learning_complete ? 'Yes' : 'No'}
+                    </div>
+                `;
+                
+                // Update progress bars
+                updateProgressBars(data.system_health);
+                
+            } catch (error) {
+                console.error('Error updating system status display:', error);
+                showFallbackSystemStatus();
+            }
+        }
+        
+        // Update progress bars safely
+        function updateProgressBars(systemHealth) {
+            try {
+                if (systemHealth) {
+                    const cpuPercent = (systemHealth.cpu || 0).toFixed(1);
+                    const memoryPercent = (systemHealth.memory || 0).toFixed(1);
+                    const diskPercent = (systemHealth.disk || 0).toFixed(1);
+                    
+                    const cpuProgress = document.getElementById('cpu-progress');
+                    const memoryProgress = document.getElementById('memory-progress');
+                    const diskProgress = document.getElementById('disk-progress');
+                    
+                    if (cpuProgress) {
+                        cpuProgress.style.width = cpuPercent + '%';
+                        cpuProgress.textContent = cpuPercent + '%';
+                    }
+                    
+                    if (memoryProgress) {
+                        memoryProgress.style.width = memoryPercent + '%';
+                        memoryProgress.textContent = memoryPercent + '%';
+                    }
+                    
+                    if (diskProgress) {
+                        diskProgress.style.width = diskPercent + '%';
+                        diskProgress.textContent = diskPercent + '%';
+                    }
+                }
+            } catch (error) {
+                console.warn('Error updating progress bars:', error);
+            }
+        }
+        
+        // Initialize charts with fallback
+        function initializeChartsWithFallback() {
+            try {
+                initializeCharts();
+            } catch (error) {
+                console.error('Chart initialization failed:', error);
+                showChartFallback();
+            }
+        }
+        
+        // Show chart fallback message
+        function showChartFallback() {
+            const chartContainers = document.querySelectorAll('.chart-container');
+            chartContainers.forEach(container => {
+                container.innerHTML = `
+                    <div class="text-center text-muted p-4">
+                        <i class="fas fa-chart-line fa-3x mb-3"></i>
+                        <p>Chart data will load shortly...</p>
+                    </div>
+                `;
+            });
+        }
+        
+        // Update system health with timeout
+        function updateSystemHealthWithTimeout() {
+            Promise.race([
+                fetch('/api/system/status').then(response => response.json()),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 5000))
+            ])
+            .then(data => {
+                updateProgressBars(data.system_health);
+            })
+            .catch(error => {
+                console.warn('System health update failed:', error);
+                // Use fallback data
+                updateProgressBars({ cpu: 0, memory: 0, disk: 0 });
+            });
+        }
+        
+        // Load user timeline with timeout
+        function loadUserTimelineWithTimeout() {
+            const hours = document.getElementById('timelineHours')?.value || 24;
+            const riskFilter = document.getElementById('timelineRiskFilter')?.value || 'ALL';
+            
+            Promise.race([
+                fetch(`/api/user-behavior?hours=${hours}`).then(response => response.json()),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 5000))
+            ])
+            .then(data => {
+                displayTimeline(data, riskFilter);
+            })
+            .catch(error => {
+                console.warn('User timeline loading failed:', error);
+                document.getElementById('timeline-content').innerHTML = 
+                    '<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>Timeline data temporarily unavailable</div>';
+            });
+        }
+        
+        // Update analytics with timeout
+        function updateAnalyticsWithTimeout() {
+            const hours = document.getElementById('timeRangeSelect')?.value || 6;
+            
+            // Load charts with individual timeouts
+            Promise.allSettled([
+                loadAppFrequencyChartSafe(hours),
+                loadCpuSpikesChartSafe(hours),
+                loadProcessScatterChartSafe(),
+                loadChartsSafe()
+            ]).then(results => {
+                results.forEach((result, index) => {
+                    if (result.status === 'rejected') {
+                        console.warn(`Chart ${index} failed to load:`, result.reason);
+                    }
+                });
+            });
+        }
+        
+        // Display timeline
+        function displayTimeline(apps, riskFilter) {
+            const timelineContent = document.getElementById('timeline-content');
+            
+            // Filter apps by risk level
+            let filteredApps = apps;
+            if (riskFilter === 'HIGH') {
+                filteredApps = apps.filter(app => app.risk_level === 'HIGH');
+            } else if (riskFilter === 'MEDIUM') {
+                filteredApps = apps.filter(app => app.risk_level === 'HIGH' || app.risk_level === 'MEDIUM');
+            }
+            
+            if (filteredApps.length === 0) {
+                timelineContent.innerHTML = '<div class="alert alert-info">No applications found for the selected criteria.</div>';
+                return;
+            }
+            
+            let timelineHTML = '<div class="timeline">';
+            
+            filteredApps.slice(0, 50).forEach(app => {  // Show top 50 apps
+                const riskClass = app.risk_level.toLowerCase() + '-risk';
+                const riskBadgeClass = app.risk_level === 'HIGH' ? 'bg-danger' : 
+                                     app.risk_level === 'MEDIUM' ? 'bg-warning' : 'bg-success';
+                
+                timelineHTML += `
+                    <div class="timeline-item ${riskClass}">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="card-title mb-1">
+                                            <i class="fas fa-desktop me-2"></i>${app.name}
+                                            <span class="badge ${riskBadgeClass} ms-2">${app.risk_level}</span>
+                                        </h6>
+                                        <div class="text-muted small">
+                                            <i class="fas fa-clock me-1"></i>
+                                            Usage Count: <strong>${app.count}</strong> | 
+                                            Unique PIDs: <strong>${app.unique_pids}</strong>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showAppDetails('${app.name}')">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </button>
+                                    </div>
+                                </div>
+                                ${app.risk_level === 'HIGH' ? 
+                                    '<div class="alert alert-danger mt-2 mb-0"><i class="fas fa-exclamation-triangle me-1"></i>High risk application detected!</div>' : 
+                                    ''
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            timelineHTML += '</div>';
+            timelineContent.innerHTML = timelineHTML;
+        }
+        
+        // Show app details modal
+        function showAppDetails(appName) {
+            alert(`Detailed analysis for ${appName} would be shown here in a modal.`);
+        }
+        
+        // Apply analytics filters with loading indicator
+        function applyAnalyticsFilters() {
+            const hours = document.getElementById('timeRangeSelect')?.value || 6;
+            const riskFilter = document.getElementById('riskFilter')?.value || 'ALL';
+            
+            console.log(`Applying analytics filters: hours=${hours}, riskLevel=${riskFilter}`);
+            
+            // Show loading indicator
+            const loadingDiv = document.getElementById('analytics-loading');
+            const updateBtn = document.getElementById('update-charts-btn');
+            
+            if (loadingDiv) loadingDiv.style.display = 'block';
+            if (updateBtn) {
+                updateBtn.disabled = true;
+                updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Updating...';
+            }
+            
+            // Update all analytics charts with filters in parallel
+            Promise.allSettled([
+                loadAppFrequencyChartSafe(hours, riskFilter),
+                loadCpuSpikesChartSafe(hours),
+                loadProcessScatterChartSafe(),
+                loadMetricsChartsSafe(hours)
+            ]).then(results => {
+                // Hide loading indicator
+                if (loadingDiv) loadingDiv.style.display = 'none';
+                if (updateBtn) {
+                    updateBtn.disabled = false;
+                    updateBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Update Charts';
+                }
+                
+                // Log any failures
+                results.forEach((result, index) => {
+                    if (result.status === 'rejected') {
+                        console.warn(`Chart ${index} failed to load:`, result.reason);
+                    }
+                });
+                
+                console.log('✅ Analytics filters applied successfully');
+            });
+        }
+        
+        // Update analytics charts with filters (backward compatibility)
+        function updateAnalytics() {
+            applyAnalyticsFilters();
+        }
+        
+        // Load metrics charts (CPU & Memory) safely
+        function loadMetricsChartsSafe(hours = 6) {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 5000);
+                
+                fetch(`/api/metrics?hours=${hours}`)
+                    .then(response => {
+                        clearTimeout(timeout);
+                        if (!response.ok) throw new Error('API response not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        try {
+                            // Update CPU chart
+                            if (cpuChart) {
+                                const labels = (data.timestamps || []).map(ts => new Date(ts).toLocaleTimeString());
+                                cpuChart.data.labels = labels;
+                                cpuChart.data.datasets[0].data = data.cpu_usage || [];
+                                cpuChart.update('none'); // Fast update without animation
+                            }
+                            
+                            // Update Memory chart
+                            if (memoryChart) {
+                                const labels = (data.timestamps || []).map(ts => new Date(ts).toLocaleTimeString());
+                                memoryChart.data.labels = labels;
+                                memoryChart.data.datasets[0].data = data.memory_usage || [];
+                                memoryChart.update('none'); // Fast update without animation
+                            }
+                            
+                            resolve(true);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    })
+                    .catch(error => {
+                        clearTimeout(timeout);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Update system health progress bars
+        function updateSystemHealth() {
+            fetch('/api/system/status')
+                .then(response => response.json())
+                .then(data => {
+                    // Update progress bars
+                    const cpuPercent = data.system_health.cpu.toFixed(1);
+                    const memoryPercent = data.system_health.memory.toFixed(1);
+                    const diskPercent = data.system_health.disk.toFixed(1);
+                    
+                    document.getElementById('cpu-progress').style.width = cpuPercent + '%';
+                    document.getElementById('cpu-progress').textContent = cpuPercent + '%';
+                    
+                    document.getElementById('memory-progress').style.width = memoryPercent + '%';
+                    document.getElementById('memory-progress').textContent = memoryPercent + '%';
+                    
+                    document.getElementById('disk-progress').style.width = diskPercent + '%';
+                    document.getElementById('disk-progress').textContent = diskPercent + '%';
+                })
+                .catch(error => {
+                    console.error('Error updating system health:', error);
+                    // Show fallback message
+                    document.getElementById('system-health').innerHTML = 
+                        '<p class="text-muted">System metrics unavailable</p>';
+                });
+        }
+        
+        // Navigation
+        function showSection(section) {
+            // Clear system status interval if leaving that section
+            if (window.systemStatusInterval && section !== 'system') {
+                clearInterval(window.systemStatusInterval);
+                window.systemStatusInterval = null;
+            }
+            
+            // Hide all sections
+            document.querySelectorAll('[id$="-section"]').forEach(el => el.style.display = 'none');
+            
+            // Show selected section
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            
+            // Find and activate the correct nav link
+            const navLink = document.querySelector(`a[href="#${section}"]`);
+            if (navLink) navLink.classList.add('active');
+            
+            // Load section-specific data
+            if (section === 'threats') {
+                loadThreats();
+            } else if (section === 'analytics') {
+                updateAnalytics();
+            } else if (section === 'system') {
+                loadSystemStatus();
+            } else if (section === 'timeline') {
+                loadUserTimeline();
+            }
+        }
+        
+        // Filter threats by risk level
+        function filterThreats(riskLevel) {
+            showSection('threats');
+            setTimeout(() => {
+                if (threatsTable) {
+                    threatsTable.search(riskLevel).draw();
+                }
+            }, 500);
+        }
+        
+        // Scroll to baseline apps
+        function scrollToBaseline() {
+            const baselineSection = document.getElementById('baseline-apps-list');
+            if (baselineSection) {
+                baselineSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+        
+        // Load currently running applications
+        function loadRunningApps() {
+            const container = document.getElementById('running-apps-container');
+            
+            fetch('/api/running-processes')
+                .then(response => response.json())
+                .then(data => {
+                    if (!data.processes || data.processes.length === 0) {
+                        container.innerHTML = '<div class="col-12 text-center text-muted"><i class="fas fa-info-circle"></i> No running processes detected</div>';
+                        return;
+                    }
+                    
+                    // Display top running apps
+                    let html = '';
+                    data.processes.slice(0, 12).forEach(proc => {
+                        const cpuColor = proc.cpu_percent > 50 ? 'danger' : proc.cpu_percent > 25 ? 'warning' : 'success';
+                        const memColor = proc.memory_percent > 50 ? 'danger' : proc.memory_percent > 25 ? 'warning' : 'info';
+                        
+                        html += `
+                            <div class="col-md-3 col-sm-6 mb-3">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-body p-2">
+                                        <h6 class="mb-1 text-truncate" title="${proc.name}">
+                                            <i class="fas fa-microchip text-primary"></i> ${proc.name}
+                                        </h6>
+                                        <small class="text-${cpuColor}">
+                                            <i class="fas fa-tachometer-alt"></i> CPU: ${proc.cpu_percent.toFixed(1)}%
+                                        </small><br>
+                                        <small class="text-${memColor}">
+                                            <i class="fas fa-memory"></i> RAM: ${proc.memory_percent.toFixed(1)}%
+                                        </small><br>
+                                        <small class="text-muted">
+                                            <i class="fas fa-hashtag"></i> PID: ${proc.pid}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    container.innerHTML = html;
+                    console.log(`✅ Loaded ${data.processes.length} running processes`);
+                })
+                .catch(error => {
+                    console.error('Error loading running processes:', error);
+                    container.innerHTML = '<div class="col-12 text-center text-danger"><i class="fas fa-exclamation-triangle"></i> Error loading running applications</div>';
+                });
+        }
+        
+        // Load app frequency chart safely with risk filter
+        function loadAppFrequencyChartSafe(hours = 24, riskFilter = 'ALL') {
+            return new Promise((resolve, reject) => {
+                console.log(`📊 Loading App Frequency Chart: hours=${hours}, filter=${riskFilter}`);
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 10000);
+                
+                fetch(`/api/app-frequency?hours=${hours}`)
+                    .then(response => {
+                        clearTimeout(timeout);
+                        if (!response.ok) throw new Error('API response not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        try {
+                            console.log('📊 App Frequency data received:', data);
+                            
+                            // Destroy existing chart
+                            if (appFrequencyChart) {
+                                appFrequencyChart.destroy();
+                                appFrequencyChart = null;
+                            }
+                            
+                            const ctx = document.getElementById('app-frequency-chart')?.getContext('2d');
+                            if (!ctx) {
+                                console.error('❌ Chart canvas not found');
+                                throw new Error('Chart canvas not found');
+                            }
+                            
+                            // Handle empty or invalid data
+                            if (!data || !data.labels || !data.data || data.labels.length === 0) {
+                                console.warn('⚠️ No app frequency data available');
+                                // Show "No data" message
+                                const canvas = document.getElementById('app-frequency-chart');
+                                if (canvas && canvas.parentElement) {
+                                    canvas.parentElement.innerHTML = `
+                                        <div class="text-center text-muted p-4">
+                                            <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                                            <p>No application usage data for selected time range</p>
+                                        </div>
+                                    `;
+                                }
+                                resolve(null);
+                                return;
+                            }
+                            
+                            // Apply risk level filter
+                            let filteredLabels = [...data.labels];
+                            let filteredData = [...data.data];
+                            let filteredRiskLevels = data.risk_levels ? [...data.risk_levels] : [];
+                            
+                            // Ensure risk levels array exists
+                            if (filteredRiskLevels.length === 0) {
+                                filteredRiskLevels = new Array(filteredLabels.length).fill('LOW');
+                            }
+                            
+                            if (riskFilter !== 'ALL') {
+                                const filtered = [];
+                                for (let i = 0; i < filteredRiskLevels.length; i++) {
+                                    if (filteredRiskLevels[i] === riskFilter) {
+                                        filtered.push({
+                                            label: filteredLabels[i],
+                                            data: filteredData[i],
+                                            risk: filteredRiskLevels[i]
+                                        });
+                                    }
+                                }
+                                
+                                filteredLabels = filtered.map(f => f.label);
+                                filteredData = filtered.map(f => f.data);
+                                filteredRiskLevels = filtered.map(f => f.risk);
+                                
+                                console.log(`🔍 Filtered to ${filtered.length} apps with ${riskFilter} risk`);
+                            }
+                            
+                            // Limit to top 20 for readability
+                            const displayCount = Math.min(20, filteredLabels.length);
+                            filteredLabels = filteredLabels.slice(0, displayCount);
+                            filteredData = filteredData.slice(0, displayCount);
+                            filteredRiskLevels = filteredRiskLevels.slice(0, displayCount);
+                            
+                            // Color code by risk level
+                            const colors = filteredRiskLevels.map(risk => {
+                                if (risk === 'HIGH') return 'rgba(220, 53, 69, 0.8)';
+                                if (risk === 'MEDIUM') return 'rgba(253, 126, 20, 0.8)';
+                                return 'rgba(40, 167, 69, 0.8)';
+                            });
+                            
+                            console.log(`📊 Creating chart with ${displayCount} apps`);
+                            
+                            appFrequencyChart = new Chart(ctx, {
+                                type: 'bar',
+                                data: {
+                                    labels: filteredLabels,
+                                    datasets: [{
+                                        label: 'Usage Count',
+                                        data: filteredData,
+                                        backgroundColor: colors,
+                                        borderColor: colors,
+                                        borderWidth: 1
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    animation: {
+                                        duration: 500
+                                    },
+                                    plugins: {
+                                        legend: { 
+                                            display: true,
+                                            position: 'top'
+                                        },
+                                        title: {
+                                            display: true,
+                                            text: riskFilter === 'ALL' ? 'Top Applications' : `${riskFilter} Risk Applications`
+                                        },
+                                        tooltip: {
+                                            callbacks: {
+                                                label: function(context) {
+                                                    const risk = filteredRiskLevels[context.dataIndex] || 'UNKNOWN';
+                                                    return `${context.parsed.y} uses (${risk} risk)`;
+                                                },
+                                                title: function(context) {
+                                                    return context[0].label;
+                                                }
+                                            }
+                                        }
+                                    },
+                                    scales: {
+                                        y: { 
+                                            beginAtZero: true,
+                                            ticks: {
+                                                stepSize: 1
+                                            },
+                                            title: {
+                                                display: true,
+                                                text: 'Usage Count'
+                                            }
+                                        },
+                                        x: { 
+                                            ticks: { 
+                                                maxRotation: 45,
+                                                minRotation: 45,
+                                                autoSkip: false
+                                            },
+                                            title: {
+                                                display: true,
+                                                text: 'Application Name'
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            
+                            console.log('✅ App Frequency chart created successfully');
+                            resolve(appFrequencyChart);
+                        } catch (error) {
+                            console.error('❌ Error creating chart:', error);
+                            clearTimeout(timeout);
+                            reject(error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('❌ Error loading chart data:', error);
+                        clearTimeout(timeout);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Load CPU spikes chart safely
+        function loadCpuSpikesChartSafe(hours = 6) {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 5000);
+                
+                fetch(`/api/cpu-spikes?hours=${hours}`)
+                    .then(response => {
+                        clearTimeout(timeout);
+                        if (!response.ok) throw new Error('API response not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        try {
+                            if (cpuSpikesChart) {
+                                cpuSpikesChart.destroy();
+                            }
+                            
+                            const ctx = document.getElementById('cpu-spikes-chart')?.getContext('2d');
+                            if (!ctx) throw new Error('Chart canvas not found');
+                            
+                            const labels = (data.timestamps || []).map(ts => new Date(ts).toLocaleTimeString());
+                            
+                            cpuSpikesChart = new Chart(ctx, {
+                                type: 'line',
+                                data: {
+                                    labels: labels,
+                                    datasets: [{
+                                        label: 'CPU Usage (%)',
+                                        data: data.cpu_usage || [],
+                                        borderColor: '#dc3545',
+                                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                                        borderWidth: 2,
+                                        tension: 0.1
+                                    }, {
+                                        label: 'Memory Usage (%)',
+                                        data: data.memory_usage || [],
+                                        borderColor: '#fd7e14',
+                                        backgroundColor: 'rgba(253, 126, 20, 0.1)',
+                                        borderWidth: 2,
+                                        tension: 0.1
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: {
+                                        y: { beginAtZero: true, max: 100 }
+                                    }
+                                }
+                            });
+                            resolve(cpuSpikesChart);
+                        } catch (error) {
+                            clearTimeout(timeout);
+                            reject(error);
+                        }
+                    })
+                    .catch(error => {
+                        clearTimeout(timeout);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Load process scatter chart safely
+        function loadProcessScatterChartSafe() {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 5000);
+                
+                fetch('/api/process-analysis')
+                    .then(response => {
+                        clearTimeout(timeout);
+                        if (!response.ok) throw new Error('API response not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        try {
+                            if (processScatterChart) {
+                                processScatterChart.destroy();
+                            }
+                            
+                            const ctx = document.getElementById('process-scatter-chart')?.getContext('2d');
+                            if (!ctx) throw new Error('Chart canvas not found');
+                            
+                            // Group data by risk level safely
+                            const safeData = Array.isArray(data) ? data : [];
+                            const highRisk = safeData.filter(p => p.risk_level === 'HIGH');
+                            const mediumRisk = safeData.filter(p => p.risk_level === 'MEDIUM');
+                            const lowRisk = safeData.filter(p => p.risk_level === 'LOW');
+                            
+                            processScatterChart = new Chart(ctx, {
+                                type: 'scatter',
+                                data: {
+                                    datasets: [{
+                                        label: 'High Risk',
+                                        data: highRisk.map(p => ({x: p.cpu || 0, y: p.threads || 0, name: p.name || 'Unknown'})),
+                                        backgroundColor: '#dc3545',
+                                        borderColor: '#dc3545'
+                                    }, {
+                                        label: 'Medium Risk',
+                                        data: mediumRisk.map(p => ({x: p.cpu || 0, y: p.threads || 0, name: p.name || 'Unknown'})),
+                                        backgroundColor: '#fd7e14',
+                                        borderColor: '#fd7e14'
+                                    }, {
+                                        label: 'Low Risk',
+                                        data: lowRisk.map(p => ({x: p.cpu || 0, y: p.threads || 0, name: p.name || 'Unknown'})),
+                                        backgroundColor: '#28a745',
+                                        borderColor: '#28a745'
+                                    }]
+                                },
+                                options: {
+                                    responsive: true,
+                                    maintainAspectRatio: false,
+                                    scales: {
+                                        x: { title: { display: true, text: 'Average CPU Usage (%)' } },
+                                        y: { title: { display: true, text: 'Average Thread Count' } }
+                                    },
+                                    plugins: {
+                                        tooltip: {
+                                            callbacks: {
+                                                title: function(context) {
+                                                    return context[0].raw.name || 'Unknown Process';
+                                                },
+                                                label: function(context) {
+                                                    return `CPU: ${context.parsed.x}%, Threads: ${context.parsed.y}`;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            resolve(processScatterChart);
+                        } catch (error) {
+                            clearTimeout(timeout);
+                            reject(error);
+                        }
+                    })
+                    .catch(error => {
+                        clearTimeout(timeout);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Load charts safely
+        function loadChartsSafe() {
+            return new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('Timeout')), 5000);
+                
+                fetch('/api/metrics?hours=6')
+                    .then(response => {
+                        clearTimeout(timeout);
+                        if (!response.ok) throw new Error('API response not ok');
+                        return response.json();
+                    })
+                    .then(data => {
+                        try {
+                            const labels = (data.timestamps || []).map(ts => new Date(ts).toLocaleTimeString());
+                            
+                            // Update CPU chart safely
+                            if (cpuChart && labels.length > 0) {
+                                cpuChart.data.labels = labels;
+                                cpuChart.data.datasets[0].data = data.cpu_usage || [];
+                                cpuChart.update();
+                            }
+                            
+                            // Update Memory chart safely
+                            if (memoryChart && labels.length > 0) {
+                                memoryChart.data.labels = labels;
+                                memoryChart.data.datasets[0].data = data.memory_usage || [];
+                                memoryChart.update();
+                            }
+                            
+                            resolve(data);
+                        } catch (error) {
+                            clearTimeout(timeout);
+                            reject(error);
+                        }
+                    })
+                    .catch(error => {
+                        clearTimeout(timeout);
+                        reject(error);
+                    });
+            });
+        }
+        
+        // Load threats data
+        function loadThreats() {
+            // Load with 24-hour filter by default to show only recent threats
+            loadThreatsWithFilter(24, 'all').catch(error => {
+                console.error('Error loading threats:', error);
+                // Fallback to loading all threats if filter fails
+                loadThreatsWithTimeout().catch(fallbackError => {
+                    console.error('Fallback also failed:', fallbackError);
+                    showFallbackThreats();
+                });
+            });
+            
+            // Load threat stats for summary banner
+            loadThreatStats();
+        }
+        
+        // Load threat statistics for summary banner
+        function loadThreatStats() {
+            fetch('/api/threat-stats')
+                .then(response => response.json())
+                .then(stats => {
+                    // Update summary banner
+                    document.getElementById('summary-total-threats').textContent = stats.total || 0;
+                    document.getElementById('summary-high-threats').textContent = stats.high || 0;
+                    document.getElementById('summary-medium-threats').textContent = stats.medium || 0;
+                    document.getElementById('summary-low-threats').textContent = stats.low || 0;
+                    
+                    // Update dashboard cards
+                    document.getElementById('total-threats').textContent = stats.total || 0;
+                    document.getElementById('high-risk-threats').textContent = stats.high || 0;
+                    document.getElementById('medium-risk-threats').textContent = stats.medium || 0;
+                })
+                .catch(error => {
+                    console.warn('Error loading threat stats:', error);
+                });
+        }
+        
+        // Search threats by text
+        function searchThreats() {
+            const searchTerm = document.getElementById('threatSearchInput').value.toLowerCase();
+            const table = document.getElementById('threats-table');
+            const rows = table.getElementsByTagName('tr');
+            
+            let visibleCount = 0;
+            for (let i = 1; i < rows.length; i++) { // Start from 1 to skip header
+                const row = rows[i];
+                const text = row.textContent.toLowerCase();
+                
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+            
+            // Update count badge
+            const badge = document.getElementById('threat-count-badge');
+            if (badge) {
+                badge.textContent = `${visibleCount} threats`;
+            }
+        }
+        
+        // Start real-time threat monitoring
+        function startRealtimeMonitoring() {
+            // Poll for new threats every 5 seconds
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    // Update stats
+                    loadThreatStats();
+                    
+                    // If on threats page, refresh the list
+                    const threatsSection = document.getElementById('threats-section');
+                    if (threatsSection && threatsSection.style.display !== 'none') {
+                        // Check for very recent threats (last 30 seconds)
+                        fetch('/api/threats/realtime')
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.count > 0) {
+                                    console.log(`🔴 ${data.count} new threats detected!`);
+                                    // Reload threat list to show new threats
+                                    filterThreatsByTime();
+                                }
+                                
+                                // Update stats from real-time response
+                                if (data.stats) {
+                                    document.getElementById('summary-total-threats').textContent = data.stats.total || 0;
+                                    document.getElementById('summary-high-threats').textContent = data.stats.high || 0;
+                                    document.getElementById('summary-medium-threats').textContent = data.stats.medium || 0;
+                                    document.getElementById('summary-low-threats').textContent = data.stats.low || 0;
+                                    
+                                    document.getElementById('total-threats').textContent = data.stats.total || 0;
+                                    document.getElementById('high-risk-threats').textContent = data.stats.high || 0;
+                                    document.getElementById('medium-risk-threats').textContent = data.stats.medium || 0;
+                                }
+                            })
+                            .catch(error => {
+                                console.warn('Realtime monitoring error:', error);
+                            });
+                    }
+                }
+            }, 5000); // Every 5 seconds
+            
+            console.log('✅ Real-time threat monitoring started (5s interval)');
+        }
+        
+        // Update analytics charts
+        function updateAnalytics() {
+            updateAnalyticsWithTimeout();
+        }
+        
+        // Update system health progress bars
+        function updateSystemHealth() {
+            updateSystemHealthWithTimeout();
+        }
+        
+        // Load user timeline
+        function loadUserTimeline() {
+            loadUserTimelineWithTimeout();
+        }
+        
+        // Initialize charts
+        function initializeCharts() {
+            const chartOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            };
+            
+            try {
+                // CPU Chart
+                const cpuCtx = document.getElementById('cpu-chart')?.getContext('2d');
+                if (cpuCtx) {
+                    cpuChart = new Chart(cpuCtx, {
+                        type: 'line',
+                        data: {
+                            labels: [],
+                            datasets: [{
+                                label: 'CPU Usage (%)',
+                                data: [],
+                                borderColor: 'rgb(75, 192, 192)',
+                                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                                tension: 0.1
+                            }]
+                        },
+                        options: chartOptions
+                    });
+                }
+                
+                // Memory Chart
+                const memoryCtx = document.getElementById('memory-chart')?.getContext('2d');
+                if (memoryCtx) {
+                    memoryChart = new Chart(memoryCtx, {
+                        type: 'line',
+                        data: {
+                            labels: [],
+                            datasets: [{
+                                label: 'Memory Usage (%)',
+                                data: [],
+                                borderColor: 'rgb(255, 99, 132)',
+                                backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                                tension: 0.1
+                            }]
+                        },
+                        options: chartOptions
+                    });
+                }
+                
+                // Initialize other charts with safe loading
+                loadAppFrequencyChartSafe().catch(console.warn);
+                loadCpuSpikesChartSafe().catch(console.warn);
+                loadProcessScatterChartSafe().catch(console.warn);
+                loadChartsSafe().catch(console.warn);
+                
+            } catch (error) {
+                console.error('Chart initialization error:', error);
+                showChartFallback();
+            }
+        }
+        
+        // Load chart data
+        function loadCharts() {
+            loadChartsSafe().catch(error => {
+                console.warn('Chart loading failed:', error);
+            });
+        }
+        
+        // Load system status - COMPREHENSIVE VERSION
+        function loadSystemStatus() {
+            console.log('📊 Loading System Status page...');
+            
+            // Load all system status components
+            loadSystemMetrics();
+            loadAIEngineStatus();
+            loadSecurityOverview();
+            loadActiveProcesses();
+            loadDatabaseStatus();
+            loadSystemConfiguration();
+            
+            // Setup auto-refresh every 5 seconds
+            if (window.systemStatusInterval) {
+                clearInterval(window.systemStatusInterval);
+            }
+            window.systemStatusInterval = setInterval(() => {
+                loadSystemMetrics();
+                loadAIEngineStatus();
+                loadActiveProcesses();
+                loadSystemConfiguration();
+            }, 5000);
+        }
+        
+        // Load real-time system metrics
+        function loadSystemMetrics() {
+            fetch('/api/system/status')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('✅ System metrics loaded:', data);
+                    
+                    const cpu = data.system_health?.cpu || 0;
+                    const memory = data.system_health?.memory || 0;
+                    const disk = data.system_health?.disk || 0;
+                    
+                    // Update gauge charts
+                    updateGaugeChart('cpu-gauge-chart', cpu, 'CPU Usage', '#007bff');
+                    updateGaugeChart('memory-gauge-chart', memory, 'Memory Usage', '#ffc107');
+                    updateGaugeChart('disk-gauge-chart', disk, 'Disk Usage', '#17a2b8');
+                    
+                    // Update details
+                    document.getElementById('cpu-details').innerHTML = `
+                        <strong>${cpu.toFixed(1)}%</strong><br>
+                        <small class="text-muted">${cpu > 80 ? '⚠️ High' : cpu > 50 ? '📊 Moderate' : '✅ Normal'}</small>
+                    `;
+                    
+                    document.getElementById('memory-details').innerHTML = `
+                        <strong>${memory.toFixed(1)}%</strong><br>
+                        <small class="text-muted">${memory > 80 ? '⚠️ High' : memory > 50 ? '📊 Moderate' : '✅ Normal'}</small>
+                    `;
+                    
+                    document.getElementById('disk-details').innerHTML = `
+                        <strong>${disk.toFixed(1)}%</strong><br>
+                        <small class="text-muted">${disk > 90 ? '⚠️ Critical' : disk > 70 ? '📊 Moderate' : '✅ Healthy'}</small>
+                    `;
+                })
+                .catch(error => {
+                    console.error('❌ Error loading system metrics:', error);
+                });
+        }
+        
+        // Update gauge chart
+        function updateGaugeChart(canvasId, value, label, color) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Destroy existing chart if it exists
+            if (window[canvasId + '_instance']) {
+                window[canvasId + '_instance'].destroy();
+            }
+            
+            // Create new gauge chart
+            window[canvasId + '_instance'] = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [value, 100 - value],
+                        backgroundColor: [color, '#e9ecef'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { enabled: false }
+                    }
+                }
+            });
+        }
+        
+        // Load AI Engine Status
+        function loadAIEngineStatus() {
+            fetch('/api/system/status')
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('ai-engine-status');
+                    const isActive = data.monitoring_active;
+                    const baselineCount = data.baseline_apps_count || 0;
+                    const learningComplete = data.learning_complete;
+                    
+                    container.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-indicator ${isActive ? 'status-online' : 'status-offline'} me-2"></span>
+                                    <div>
+                                        <strong>Detection Status</strong><br>
+                                        <small class="text-${isActive ? 'success' : 'danger'}">
+                                            ${isActive ? '✅ Active' : '❌ Inactive'}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Learning Phase</strong><br>
+                                <small class="text-${learningComplete ? 'success' : 'warning'}">
+                                    ${learningComplete ? '✅ Complete' : '⏳ In Progress'}
+                                </small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Baseline Applications</strong><br>
+                                <small class="text-info">${baselineCount} apps monitored</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Last Updated</strong><br>
+                                <small class="text-muted">${new Date().toLocaleTimeString()}</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="alert alert-info mb-0">
+                            <i class="fas fa-robot"></i> <strong>AI Engine Performance</strong><br>
+                            <small>Machine learning models actively monitoring ${data.active_processes || 0} processes</small>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('❌ Error loading AI engine status:', error);
+                    document.getElementById('ai-engine-status').innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> Unable to load AI engine status
+                        </div>
+                    `;
+                });
+        }
+        
+        // Load Security Overview
+        function loadSecurityOverview() {
+            fetch('/api/threats')
+                .then(response => response.json())
+                .then(threats => {
+                    const container = document.getElementById('security-overview');
+                    
+                    // Count threats by risk level
+                    const high = threats.filter(t => t.risk_level === 'HIGH').length;
+                    const medium = threats.filter(t => t.risk_level === 'MEDIUM').length;
+                    const low = threats.filter(t => t.risk_level === 'LOW').length;
+                    const total = threats.length;
+                    
+                    container.innerHTML = `
+                        <div class="row text-center">
+                            <div class="col-6 mb-3">
+                                <h3 class="mb-0 text-danger">${high}</h3>
+                                <small class="text-muted">High Risk</small>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h3 class="mb-0 text-warning">${medium}</h3>
+                                <small class="text-muted">Medium Risk</small>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h3 class="mb-0 text-info">${low}</h3>
+                                <small class="text-muted">Low Risk</small>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <h3 class="mb-0 text-primary">${total}</h3>
+                                <small class="text-muted">Total Threats</small>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="alert ${total === 0 ? 'alert-success' : high > 0 ? 'alert-danger' : 'alert-warning'} mb-0">
+                            <i class="fas ${total === 0 ? 'fa-shield-alt' : 'fa-exclamation-triangle'}"></i>
+                            <strong>${total === 0 ? 'System Secure' : 'Threats Detected'}</strong><br>
+                            <small>${total === 0 ? 'No active threats detected' : `${total} threat${total > 1 ? 's' : ''} requiring attention`}</small>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('❌ Error loading security overview:', error);
+                });
+        }
+        
+        // Load Active Processes Overview
+        function loadActiveProcesses() {
+            fetch('/api/running-processes')
+                .then(response => response.json())
+                .then(data => {
+                    const processes = data.processes || [];
+                    
+                    // Get top CPU consumers
+                    const topCPU = [...processes].sort((a, b) => b.cpu_percent - a.cpu_percent).slice(0, 5);
+                    
+                    // Get top Memory consumers
+                    const topMemory = [...processes].sort((a, b) => b.memory_percent - a.memory_percent).slice(0, 5);
+                    
+                    // Update Top CPU Consumers
+                    const cpuContainer = document.getElementById('top-cpu-processes');
+                    if (cpuContainer) {
+                        let cpuHtml = '<table class="table table-sm table-hover mb-0"><thead><tr><th>Process</th><th>CPU %</th><th>PID</th></tr></thead><tbody>';
+                        topCPU.forEach(proc => {
+                            const cpuColor = proc.cpu_percent > 50 ? 'danger' : proc.cpu_percent > 25 ? 'warning' : 'success';
+                            cpuHtml += `
+                                <tr>
+                                    <td class="text-truncate" style="max-width: 150px;" title="${proc.name}">${proc.name}</td>
+                                    <td><span class="badge bg-${cpuColor}">${proc.cpu_percent.toFixed(1)}%</span></td>
+                                    <td><small>${proc.pid}</small></td>
+                                </tr>
+                            `;
+                        });
+                        cpuHtml += '</tbody></table>';
+                        cpuContainer.innerHTML = cpuHtml;
+                    }
+                    
+                    // Update Top Memory Consumers
+                    const memContainer = document.getElementById('top-memory-processes');
+                    if (memContainer) {
+                        let memHtml = '<table class="table table-sm table-hover mb-0"><thead><tr><th>Process</th><th>Memory %</th><th>PID</th></tr></thead><tbody>';
+                        topMemory.forEach(proc => {
+                            const memColor = proc.memory_percent > 50 ? 'danger' : proc.memory_percent > 25 ? 'warning' : 'info';
+                            memHtml += `
+                                <tr>
+                                    <td class="text-truncate" style="max-width: 150px;" title="${proc.name}">${proc.name}</td>
+                                    <td><span class="badge bg-${memColor}">${proc.memory_percent.toFixed(1)}%</span></td>
+                                    <td><small>${proc.pid}</small></td>
+                                </tr>
+                            `;
+                        });
+                        memHtml += '</tbody></table>';
+                        memContainer.innerHTML = memHtml;
+                    }
+                })
+                .catch(error => {
+                    console.error('❌ Error loading active processes:', error);
+                });
+        }
+        
+        // Load Database Status
+        function loadDatabaseStatus() {
+            fetch('/api/threats')
+                .then(response => response.json())
+                .then(threats => {
+                    const container = document.getElementById('database-status');
+                    if (!container) return;
+                    
+                    const dbConnected = true; // If we got data, DB is connected
+                    const threatCount = threats.length;
+                    
+                    container.innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex align-items-center">
+                                    <span class="status-indicator ${dbConnected ? 'status-online' : 'status-offline'} me-2"></span>
+                                    <div>
+                                        <strong>Connection Status</strong><br>
+                                        <small class="text-${dbConnected ? 'success' : 'danger'}">
+                                            ${dbConnected ? '✅ Connected' : '❌ Disconnected'}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Total Records</strong><br>
+                                <small class="text-info">${threatCount} threat logs</small>
+                            </div>
+                            <div class="col-12">
+                                <small class="text-muted">
+                                    <i class="fas fa-database"></i> MongoDB Atlas Cloud Database<br>
+                                    <i class="fas fa-clock"></i> Last sync: ${new Date().toLocaleString()}
+                                </small>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    console.error('❌ Error loading database status:', error);
+                    const container = document.getElementById('database-status');
+                    if (container) {
+                        container.innerHTML = `
+                            <div class="alert alert-warning mb-0">
+                                <i class="fas fa-exclamation-triangle"></i> Unable to verify database status
+                            </div>
+                        `;
+                    }
+                });
+        }
+        
+        // Load System Configuration
+        function loadSystemConfiguration() {
+            const container = document.getElementById('system-config');
+            if (!container) return;
+            
+            // Get system information
+            const platform = navigator.platform;
+            const userAgent = navigator.userAgent;
+            let osName = 'Unknown OS';
+            
+            if (userAgent.indexOf('Win') !== -1) osName = 'Windows';
+            else if (userAgent.indexOf('Mac') !== -1) osName = 'macOS';
+            else if (userAgent.indexOf('Linux') !== -1) osName = 'Linux';
+            
+            container.innerHTML = `
+                <div class="mb-3">
+                    <strong><i class="fas fa-desktop"></i> Operating System</strong><br>
+                    <small class="text-muted">${osName} (${platform})</small>
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-code"></i> Python Backend</strong><br>
+                    <small class="text-success">✅ Flask Server Active</small>
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-shield-alt"></i> Security Mode</strong><br>
+                    <small class="text-info">Real-time Monitoring</small>
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-network-wired"></i> Network</strong><br>
+                    <small class="text-muted">Port: 5000 (Localhost)</small>
+                </div>
+                <hr>
+                <small class="text-muted">
+                    <i class="fas fa-clock"></i> Uptime: ${getCurrentSessionDuration()}
+                </small>
+            `;
+        }
+        
+        // Get current session duration
+        function getCurrentSessionDuration() {
+            const durationEl = document.getElementById('session-duration');
+            if (durationEl && durationEl.textContent !== '--') {
+                return durationEl.textContent;
+            }
+            return 'Calculating...';
+        }
+        
+        // Export CSV
+        function exportCSV() {
+            window.open('/api/export/csv', '_blank');
+        }
+        
+        // Export JSON
+        function exportJSON() {
+            window.open('/api/export/json', '_blank');
+        }
+        
+        // Refresh dashboard
+        function refreshDashboard() {
+            location.reload();
+        }
+        
+        // Mobile menu toggle functions
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            // Prevent body scroll when sidebar is open on mobile
+            if (sidebar.classList.contains('active')) {
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        function closeSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.querySelector('.sidebar-overlay');
+            
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close sidebar when window is resized to desktop size
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                closeSidebar();
+            }
+        });
+        
+        // Prevent body scroll on mobile when sidebar is active
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add touch event handling for better mobile experience
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', function(e) {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+            
+            document.addEventListener('touchend', function(e) {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            }, { passive: true });
+            
+            function handleSwipe() {
+                const sidebar = document.getElementById('sidebar');
+                const swipeThreshold = 50;
+                
+                // Swipe right to open sidebar (from left edge)
+                if (touchStartX < 50 && touchEndX - touchStartX > swipeThreshold) {
+                    if (!sidebar.classList.contains('active')) {
+                        toggleSidebar();
+                    }
+                }
+                
+                // Swipe left to close sidebar
+                if (sidebar.classList.contains('active') && touchStartX - touchEndX > swipeThreshold) {
+                    closeSidebar();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

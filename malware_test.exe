@@ -1,0 +1,12 @@
+import time
+import sys
+
+print("Test keylogger simulation - NOT REAL MALWARE")
+print("This is just for testing the anomaly detection system")
+
+# Simulate some activity
+for i in range(100):
+    print(f"Simulating keylogger activity... {i}")
+    time.sleep(0.1)
+
+print("Test complete")

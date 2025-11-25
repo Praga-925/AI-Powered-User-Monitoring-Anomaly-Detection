@@ -1,0 +1,29 @@
+{
+  "email_config": {
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "email_address": "praga.jv@gmail.com",
+    "email_password": "rpdqvzkcyswqzvym",
+    "to_email": "praga.jv@gmail.com"
+  },
+  "monitoring_config": {
+    "event_cooldown_seconds": 30,
+    "query_interval_seconds": 30,
+    "max_events_per_query": 10,
+    "query_window_minutes": 5
+  },
+  "system_config": {
+    "silent_mode": false,
+    "auto_startup": true,
+    "log_file": "logs/login_monitoring.log",
+    "enable_webcam_capture": false,
+    "enable_system_lockdown": false
+  },
+  "security_actions": {
+    "disable_user_account": false,
+    "lock_workstation": false,
+    "shutdown_system": false,
+    "capture_screenshot": true,
+    "log_to_database": true
+  }
+}

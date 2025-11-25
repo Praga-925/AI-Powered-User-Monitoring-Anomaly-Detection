@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            background-color: #1a1a1a;
+            margin: 0;
+            padding: 20px;
+            color: #e0e0e0;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #2d2d2d;
+            padding: 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .header p {
+            margin: 8px 0 0 0;
+            opacity: 0.95;
+            font-size: 14px;
+        }
+        .content {
+            padding: 25px;
+        }
+        .section-title {
+            color: #ff6b6b;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #404040;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .info-box {
+            background-color: #363636;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #404040;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-row strong {
+            color: #999;
+            font-size: 13px;
+        }
+        .info-row span {
+            color: #e0e0e0;
+            font-size: 13px;
+        }
+        .threat-badge {
+            background-color: #ffc107;
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .threat-table {
+            width: 100%;
+            background-color: #363636;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+        .threat-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .threat-table th {
+            background-color: #2d2d2d;
+            color: #999;
+            padding: 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            border-bottom: 1px solid #404040;
+        }
+        .threat-table td {
+            padding: 12px;
+            color: #e0e0e0;
+            font-size: 13px;
+            border-bottom: 1px solid #404040;
+        }
+        .threat-table tr:last-child td {
+            border-bottom: none;
+        }
+        .risk-high {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        .risk-medium {
+            color: #ffc107;
+            font-weight: bold;
+        }
+        .button-section {
+            margin: 25px 0;
+            text-align: center;
+        }
+        .action-button {
+            display: inline-block;
+            padding: 14px 30px;
+            margin: 8px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+        .btn-continue {
+            background-color: #28a745;
+            color: white;
+            border: 2px solid #28a745;
+        }
+        .btn-shutdown {
+            background-color: #dc3545;
+            color: white;
+            border: 2px solid #dc3545;
+        }
+        .recommendations {
+            background-color: #363636;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .recommendations h3 {
+            color: #4ecdc4;
+            font-size: 15px;
+            margin: 0 0 15px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .recommendations ol {
+            margin: 0;
+            padding-left: 20px;
+            color: #b0b0b0;
+            font-size: 13px;
+        }
+        .recommendations li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+        .dashboard-note {
+            background-color: #2d4a4a;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 3px solid #4ecdc4;
+        }
+        .dashboard-note ul {
+            margin: 8px 0;
+            padding-left: 20px;
+            color: #b0b0b0;
+            font-size: 13px;
+        }
+        .dashboard-note li {
+            margin: 5px 0;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #242424;
+            color: #777;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>⚠️ SECURITY THREAT DETECTED</h1>
+            <p>Immediate attention required for your system security</p>
+        </div>
+        
+        <!-- Content -->
+        <div class="content">
+            <!-- System Information -->
+            <h3 class="section-title">🖥️ System Information</h3>
+            <div class="info-box">
+                <div class="info-row">
+                    <strong>Timestamp:</strong>
+                    <span>{{TIMESTAMP}}</span>
+                </div>
+                <div class="info-row">
+                    <strong>IP Address:</strong>
+                    <span>{{IP}}</span>
+                </div>
+                <div class="info-row">
+                    <strong>Location:</strong>
+                    <span>{{LOC}}</span>
+                </div>
+                <div class="info-row">
+                    <strong>Threat Level:</strong>
+                    <span class="threat-badge">⚠️ HIGH</span>
+                </div>
+            </div>
+            
+            <!-- Suspicious Applications -->
+            <h3 class="section-title">⚠️ Suspicious Applications Detected</h3>
+            <div class="threat-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application Name</th>
+                            <th>Risk Level</th>
+                            <th>Reason</th>
+                            <th>Process ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+{{APPS}}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- High Resource Usage -->
+            <h3 class="section-title">⚡ High Resource Usage Detected</h3>
+            <div class="info-box">
+                <p style="color: #b0b0b0; font-size: 13px; margin: 0;">No unusual resource usage detected</p>
+            </div>
+            
+            <!-- New Suspicious Applications -->
+            <h3 class="section-title">🆕 New Suspicious Applications</h3>
+            <div class="info-box">
+                <p style="color: #b0b0b0; font-size: 13px; margin: 0;">No new suspicious apps</p>
+            </div>
+            
+            <!-- Malicious Behaviors -->
+            <h3 class="section-title">🚨 Malicious Behaviors Detected</h3>
+            <div class="threat-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Application</th>
+                            <th>Suspicious Behavior</th>
+                            <th>Details</th>
+                            <th>Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SecurityScanner.exe</td>
+                            <td>Memory injection</td>
+                            <td>Malicious behavior pattern detected</td>
+                            <td><span class="risk-high">HIGH</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Recommended Actions -->
+            <div class="recommendations">
+                <h3>💡 Recommended Immediate Actions</h3>
+                <ol>
+                    <li><strong>Isolate the system:</strong> Disconnect from network if possible</li>
+                    <li><strong>Review suspicious processes:</strong> Check the applications listed</li>
+                    <li><strong>Run antivirus scan:</strong> Perform a full system scan</li>
+                    <li><strong>Update system:</strong> Ensure all security patches are installed</li>
+                    <li><strong>Change passwords:</strong> Update system and critical passwords</li>
+                    <li><strong>Monitor system:</strong> Continue monitoring for additional threats</li>
+                </ol>
+            </div>
+            
+            <!-- Take Action -->
+            <h3 class="section-title" style="text-align: center; border: none; color: #ff6b6b; font-size: 18px; margin-top: 30px;">⚠️ Take Immediate Action</h3>
+            
+            <!-- Action Buttons -->
+            <div class="button-section">
+                <a href="{{NGROK_URL}}/continue" class="action-button btn-continue">
+                    ✅ Continue Monitoring (False Alarm)
+                </a>
+                <br>
+                <a href="{{NGROK_URL}}/shutdown" class="action-button btn-shutdown">
+                    🛑 Emergency Shutdown System
+                </a>
+            </div>
+            
+            <!-- Dashboard Note -->
+            <div class="dashboard-note">
+                <h3 style="color: #4ecdc4; font-size: 15px; margin: 0 0 10px 0;">�️ View Full Dashboard</h3>
+                <ul>
+                    <li>This alert was generated by your automated security system</li>
+                    <li>If this is a false alarm, click <strong>"Continue"</strong> to keep monitoring</li>
+                    <li>If you suspect a real threat, click <strong>"Continue"</strong> to keep monitoring</li>
+                    <li>To view complete threat details, <strong>open the dashboard</strong> below:</li>
+                </ul>
+                <div style="text-align: center; margin-top: 15px;">
+                    <a href="{{NGROK_URL}}/dashboard" style="display: inline-block; background-color: #4ecdc4; color: #1a1a1a; padding: 12px 30px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">
+                        📊 Open Live Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            Anomaly Detection System | Automated Security Monitoring<br>
+            Alert ID: SEC-{{TIMESTAMP}} | System Operational ✅
+        </div>
+    </div>
+</body>
+</html>

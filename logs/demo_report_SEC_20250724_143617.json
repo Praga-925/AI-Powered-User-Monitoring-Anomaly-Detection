@@ -1,0 +1,82 @@
+{
+    "incident_id": "SEC_20250724_143617",
+    "timestamp": "2025-07-24T14:36:17.846492",
+    "event_details": {
+        "event_id": 4625,
+        "time_generated": "2025-07-24T14:36:17.846492",
+        "computer_name": "Praga-Desktop",
+        "source_name": "Microsoft-Windows-Security-Auditing",
+        "event_type": 1,
+        "target_username": "test_user",
+        "target_domain": "WORKGROUP",
+        "failure_reason": "Unknown user name or bad password",
+        "logon_type": "3",
+        "source_workstation": "TEST-PC",
+        "source_ip": "192.168.1.100",
+        "raw_data": [
+            "Simulated failed login event"
+        ]
+    },
+    "system_info": {
+        "hostname": "Praga-Desktop",
+        "username": "praga",
+        "os": "Windows",
+        "os_version": "10.0.26100",
+        "platform": "Windows-10-10.0.26100-SP0",
+        "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+        "architecture": "64bit",
+        "boot_time": "2025-07-24T09:46:29.312598",
+        "current_time": "2025-07-24T14:36:17.312598",
+        "network_interfaces": [
+            {
+                "interface": "Ethernet 3",
+                "ip": "192.168.56.1",
+                "netmask": "255.255.255.0"
+            },
+            {
+                "interface": "Local Area Connection* 1",
+                "ip": "169.254.48.160",
+                "netmask": "255.255.0.0"
+            },
+            {
+                "interface": "Local Area Connection* 2",
+                "ip": "192.168.137.1",
+                "netmask": "255.255.255.0"
+            },
+            {
+                "interface": "Wi-Fi",
+                "ip": "10.0.177.2",
+                "netmask": "255.255.0.0"
+            },
+            {
+                "interface": "Ethernet",
+                "ip": "169.254.135.66",
+                "netmask": "255.255.0.0"
+            },
+            {
+                "interface": "Loopback Pseudo-Interface 1",
+                "ip": "127.0.0.1",
+                "netmask": "255.0.0.0"
+            }
+        ],
+        "active_sessions": []
+    },
+    "location_data": {
+        "ip": "210.16.87.86",
+        "city": "Chennai",
+        "region": "Tamil Nadu",
+        "country": "India",
+        "latitude": 13.0895,
+        "longitude": 80.2739,
+        "timezone": "Asia/Kolkata"
+    },
+    "captured_image": {
+        "path": "security_captures\\security_capture_20250724_143614.jpg",
+        "captured_at": "2025-07-24T14:36:17.846492",
+        "file_size": 59904
+    },
+    "severity": "HIGH",
+    "status": "ACTIVE",
+    "response_actions": [],
+    "_id": "6881f789a7c37d1bd3f0d4e5"
+}

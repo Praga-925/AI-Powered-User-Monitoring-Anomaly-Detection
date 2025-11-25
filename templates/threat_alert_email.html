@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Threat Alert</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; margin: 0; padding: 20px; background-color: #f8f9fa;">
+    <div style="max-width: 800px; margin: 0 auto; background-color: white; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        
+        <!-- Header -->
+        <div style="background: linear-gradient(135deg, #dc3545, #c82333); color: white; padding: 30px; border-radius: 10px 10px 0 0; text-align: center;">
+            <h1 style="margin: 0; font-size: 24px;">🚨 SECURITY THREAT DETECTED</h1>
+            <p style="margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;">Immediate attention required for your system security</p>
+        </div>
+
+        <!-- System Information -->
+        <div style="padding: 30px;">
+            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h3 style="margin-top: 0; color: #333;">📍 System Information</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px; font-weight: bold; width: 30%;">Timestamp:</td>
+                        <td style="padding: 8px;">{{TIMESTAMP}}</td>
+                    </tr>
+                    <tr style="background-color: #ffffff;">
+                        <td style="padding: 8px; font-weight: bold;">IP Address:</td>
+                        <td style="padding: 8px;">{{IP}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px; font-weight: bold;">Location:</td>
+                        <td style="padding: 8px;">{{LOCATION}}</td>
+                    </tr>
+                    <tr style="background-color: #ffffff;">
+                        <td style="padding: 8px; font-weight: bold;">Threat Level:</td>
+                        <td style="padding: 8px; font-size: 18px; font-weight: bold;">{{THREAT_LEVEL}}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Suspicious Applications -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #dc3545; border-bottom: 2px solid #dc3545; padding-bottom: 10px;">
+                    🦠 Suspicious Applications Detected
+                </h3>
+                {{SUSPICIOUS_APPS_TABLE}}
+            </div>
+
+            <!-- High Resource Usage -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #fd7e14; border-bottom: 2px solid #fd7e14; padding-bottom: 10px;">
+                    ⚡ High Resource Usage Detected
+                </h3>
+                {{HIGH_RESOURCE_TABLE}}
+            </div>
+
+            <!-- New Suspicious Applications -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #ffc107; border-bottom: 2px solid #ffc107; padding-bottom: 10px;">
+                    🆕 New Suspicious Applications
+                </h3>
+                {{NEW_SUSPICIOUS_TABLE}}
+            </div>
+
+            <!-- Malicious Behaviors -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #6f42c1; border-bottom: 2px solid #6f42c1; padding-bottom: 10px;">
+                    ⚠️ Malicious Behaviors Detected
+                </h3>
+                {{MALICIOUS_BEHAVIORS_TABLE}}
+            </div>
+
+            <!-- Recommended Actions -->
+            <div style="background-color: #e9ecef; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <h3 style="margin-top: 0; color: #495057;">🛡️ Recommended Immediate Actions</h3>
+                <ol style="margin: 0; padding-left: 20px;">
+                    <li style="margin-bottom: 10px;"><strong>Isolate the system:</strong> Disconnect from internet if possible</li>
+                    <li style="margin-bottom: 10px;"><strong>Review suspicious processes:</strong> Check the applications listed above</li>
+                    <li style="margin-bottom: 10px;"><strong>Run antivirus scan:</strong> Perform a full system scan</li>
+                    <li style="margin-bottom: 10px;"><strong>Change passwords:</strong> Update critical account passwords</li>
+                    <li style="margin-bottom: 10px;"><strong>Monitor system:</strong> Continue monitoring for additional threats</li>
+                </ol>
+            </div>
+
+            <!-- Response Actions -->
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h3 style="color: #333; margin-bottom: 20px;">🎯 Take Immediate Action</h3>
+                
+                <a href="{{NGROK_URL}}/continue" 
+                   style="display: inline-block; padding: 15px 30px; background-color: #28a745; color: white; text-decoration: none; border-radius: 8px; margin: 10px; font-weight: bold; font-size: 16px;">
+                    ✅ Continue Monitoring (False Alarm)
+                </a>
+
+                <a href="{{NGROK_URL}}/shutdown" 
+                   style="display: inline-block; padding: 15px 30px; background-color: #dc3545; color: white; text-decoration: none; border-radius: 8px; margin: 10px; font-weight: bold; font-size: 16px;">
+                    🚨 Emergency Shutdown System
+                </a>
+            </div>
+
+            <!-- Security Notice -->
+            <div style="background-color: #d1ecf1; border: 1px solid #bee5eb; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; color: #0c5460;">🔒 Security Notice</h4>
+                <ul style="margin: 0; padding-left: 20px;">
+                    <li>This alert was generated by your automated security monitoring system</li>
+                    <li>If you believe this is a false positive, click "Continue Monitoring"</li>
+                    <li>If you suspect a real threat, take immediate action or use "Emergency Shutdown"</li>
+                    <li>Never ignore multiple threat alerts in a short time period</li>
+                </ul>
+            </div>
+
+            <!-- Technical Details -->
+            <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; font-size: 12px; color: #6c757d;">
+                <p style="margin: 0;"><strong>Server URL:</strong> {{NGROK_URL}}</p>
+                <p style="margin: 5px 0 0 0;"><strong>Alert ID:</strong> THREAT-{{TIMESTAMP}}</p>
+                <p style="margin: 5px 0 0 0;"><strong>System:</strong> Anomaly Detection System v2.0</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

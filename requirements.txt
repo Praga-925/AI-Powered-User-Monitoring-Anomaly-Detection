@@ -1,0 +1,11 @@
+flask
+psutil
+pyautogui
+scikit-learn
+pandas
+geocoder
+requests
+pymongo
+opencv-python
+numpy
+pyngrok

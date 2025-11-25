@@ -1,0 +1,14 @@
+{
+  "timestamp": "2025-07-29T12:50:12.992780",
+  "subject": "TEST ALERT: TestUser",
+  "event_details": {
+    "timestamp": "2025-07-29T12:50:12.990658",
+    "username": "TestUser",
+    "workstation": "Praga-Desktop",
+    "ip_address": "127.0.0.1",
+    "threat_level": "TEST"
+  },
+  "html_content": "Test alert content",
+  "alert_id": "LOGIN-20250729-125012",
+  "status": "saved_locally"
+}

@@ -1,0 +1,16 @@
+{
+    "current_state": "approved",
+    "last_alert_times": {},
+    "last_report_time": null,
+    "approved_activities": [
+        "suspicious_apps",
+        "general_threats"
+    ],
+    "user_preferences": {
+        "comprehensive_reports": true,
+        "immediate_alerts": false,
+        "report_frequency": "every_4_hours",
+        "approved_timestamp": "2025-11-03T10:51:14.811576"
+    },
+    "last_updated": "2025-11-03T10:51:14.811576"
+}

@@ -1,0 +1,20 @@
+{
+    "timestamp": "2025-07-24T14:33:58.725180",
+    "total_tests": 7,
+    "passed_tests": 5,
+    "success_rate": 71.42857142857143,
+    "results": {
+        "Webcam Capture": true,
+        "Email Configuration": false,
+        "MongoDB Connection": true,
+        "Event Log Parsing": true,
+        "System Info Collection": true,
+        "Location Services": true,
+        "Task Scheduler Setup": false
+    },
+    "system_info": {
+        "os": "nt",
+        "python_version": "3.10.9 (tags/v3.10.9:1dd9be6, Dec  6 2022, 20:01:21) [MSC v.1934 64 bit (AMD64)]",
+        "working_directory": "D:\\Anomoly_Detection"
+    }
+}
